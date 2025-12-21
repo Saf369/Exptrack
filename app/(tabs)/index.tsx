@@ -13,17 +13,17 @@ const Home = () => {
 
    console.log("user",user);
 
-  const handleLogout=async()=>{
-    await signOut(auth);
-  }
+  // const handleLogout=async()=>{
+  //   await signOut(auth);
+  // }
   return (
     <ScreenWrapper>
       <Typo>Home</Typo>
-      <Btton onPress={handleLogout}>
+      {/* <Btton onPress={handleLogout}>
         <Typo color={colors.black}>
           Logout
         </Typo>
-      </Btton>
+      </Btton> */}
     </ScreenWrapper>
   )
 }

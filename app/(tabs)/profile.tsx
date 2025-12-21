@@ -1,4 +1,4 @@
-import { StyleSheet, Text, Touchable, TouchableOpacity, View } from 'react-native'
+import { Alert, StyleSheet, Text, Touchable, TouchableOpacity, View } from 'react-native'
 import React, { use } from 'react'
 import ScreenWrapper from '@/components/ScreenWrapper'
 import { colors, radius, spacingX, spacingY } from '@/constants/theme'
@@ -11,10 +11,14 @@ import { getProfileImage } from '@/services/imageServices'
 import { accountOptionType } from '@/types'
 import * as Icons from 'phosphor-react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated'
+import { signOut } from 'firebase/auth'
+import { auth } from '@/config/firebase'
+import { useRouter } from 'expo-router'
 
 const Profile = () => {
 
   const { user } = useAuth();
+  const router = useRouter();
 
   const accountOptions: accountOptionType[] = [
     {
@@ -60,6 +64,41 @@ const Profile = () => {
 
 
   ];
+
+  const handleLogout=async()=>{
+    await signOut(auth);
+  }
+
+
+const showLogoutAlert=()=>{
+  Alert.alert("Confirm","Are you sure you want to logout?",[
+    {
+      text:"Cancel",
+      onPress : ()=>console.log("Cancel Logout"),
+      style:"cancel"
+    },
+    {
+      text:"Logout",
+      onPress:()=> handleLogout(),
+      style:"destructive"
+    }
+
+  ])
+}
+
+
+  const handlePress =(item:accountOptionType)=>{
+    if(item.title=="Logout"){
+      showLogoutAlert()
+    }
+    if(item.routeName){
+      router.push(item.routeName)
+
+    }
+  }
+
+
+
   return (
     <ScreenWrapper>
       <View style={styles.container}>
@@ -97,9 +136,13 @@ const Profile = () => {
           {accountOptions.map((item, index) => {
             return (
               <Animated.View 
+              key={index.toString()}
               entering={FadeInDown.delay(index * 50).springify().damping(14)}
               style={styles.listItem} >
-                <TouchableOpacity style={[styles.flexRow]} >
+
+
+                <TouchableOpacity style={[styles.flexRow]} onPress={()=>handlePress(item)}>
+
                   <View style={[styles.listIcon, { backgroundColor: item.bgColor }]}>
                     {item.icon}
 
@@ -110,6 +153,9 @@ const Profile = () => {
                   <Icons.CaretRight size={verticalScale(20)} weight='bold' color={colors.neutral400} />
 
                 </TouchableOpacity>
+
+
+
 
               </Animated.View>
             )
