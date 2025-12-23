@@ -168,6 +168,6 @@ export type WalletType = {
   totalIncome?: number;
   totalExpenses?: number;
   image: any;
-  uid?: string;
+  userId?: string;
   created?: Date;
 };

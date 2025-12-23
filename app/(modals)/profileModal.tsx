@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View, ScrollView, TouchableOpacity } from 'react-native'
-import React, { useState } from 'react'
+import { StyleSheet, Text, View, ScrollView, TouchableOpacity, Alert } from 'react-native'
+import React, { useEffect, useState } from 'react'
 import { colors, spacingX, spacingY } from '@/constants/theme'
 import { scale, verticalScale } from '@/utils/styling'
 import ScreenWrapper from '@/components/ScreenWrapper'
@@ -12,13 +12,79 @@ import * as Icon from 'phosphor-react-native'
 import Typo from '@/components/Typo'
 import ToInput from '@/components/ToInput'
 import { UserDataType } from '@/types'
+import Btton from '@/components/Btton'
+import { useAuth } from '@/contexts/AuthContext'
+import { updateUser } from '@/services/userServices'
+import { useRouter } from 'expo-router'
+import * as ImagePicker from 'expo-image-picker';
+
 
 const ProfileModal = () => {
 
-    const [userData,setUserData]=useState<UserDataType>({
-        name:"",
-        image:null
+    const { user, updateUserData } = useAuth();
+
+    const [userData, setUserData] = useState<UserDataType>({
+        name: "",
+        image: null
     })
+
+    const [Loading, setLoading] = useState(false);
+    const router = useRouter();
+
+
+
+    useEffect(() => {
+        if (user) {
+            setUserData({
+                name: user?.name || "",
+                image: user?.image || null
+            })
+        }
+    }, [user])
+
+
+    const onPickImage = async () => {
+        let result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['images'],
+            allowsEditing: true,
+            aspect: [4, 3],
+            quality: 0.5,
+        });
+
+        console.log(result);
+
+        if (!result.canceled) {
+            setUserData({
+                ...userData,
+                image: result.assets[0]
+            })
+        }
+    }
+
+
+
+    const onSubmit = async () => {
+        let { name, image } = userData;
+        if (!name.trim()) {
+            Alert.alert("User", "Please fill all the fields ")
+            return;
+        }
+        setLoading(true);
+        const res = await updateUser(user?.uid || "", userData);
+        setLoading(false);
+        if (res.success) {
+            updateUserData(user?.uid || "");
+            router.back();
+        }
+        else {
+            Alert.alert("User", res.msg);
+        }
+
+    }
+
+
+
+
 
     return (
         <ModalWrapper>
@@ -39,28 +105,28 @@ const ProfileModal = () => {
 
 
                     <View style={styles.avatarContainer}>
-                        <Image style={styles.avatar} 
-                        source={getProfileImage(userData.image)}
-                        contentFit="cover"
-                        transition={100}
-                         />
-                        <TouchableOpacity style={styles.editIcon}>
-                          <Icon.Pencil
-                          size={verticalScale(20)}
-                          color={colors.neutral800}/>
+                        <Image style={styles.avatar}
+                            source={getProfileImage(userData.image)}
+                            contentFit="cover"
+                            transition={100}
+                        />
+                        <TouchableOpacity onPress={onPickImage} style={styles.editIcon}>
+                            <Icon.Pencil
+                                size={verticalScale(20)}
+                                color={colors.neutral800} />
                         </TouchableOpacity>
 
                     </View>
 
                     <View style={styles.inputContainer}>
-                       <Typo color={colors.neutral200}>
-                        Name
-                       </Typo>
-                       <ToInput 
-                       placeholder="Enter your name"
-                       value={userData.name}
-                       onChangeText={value=>{setUserData({...userData,name:value})}}
-                       />
+                        <Typo color={colors.neutral200}>
+                            Name
+                        </Typo>
+                        <ToInput
+                            placeholder="Enter your name"
+                            value={userData.name}
+                            onChangeText={value => { setUserData({ ...userData, name: value }) }}
+                        />
                     </View>
 
 
@@ -72,8 +138,13 @@ const ProfileModal = () => {
             {/* footer */}
 
             <View style={styles.footer}>
-
+                <Btton onPress={onSubmit} loading={Loading} style={{ flex: 1 }}>
+                    <Typo color={colors.black} fontWeight={"700"}>
+                        Update
+                    </Typo>
+                </Btton>
             </View>
+
         </ModalWrapper>
     )
 }
