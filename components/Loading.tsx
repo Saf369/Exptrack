@@ -10,7 +10,7 @@ const Loading = ({
 }:ActivityIndicatorProps) => {
   return (
     <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
-      <ActivityIndicator size={size} color={color} />
+      <ActivityIndicator size={size} color={colors.primary} />
     </View>
   )
 }

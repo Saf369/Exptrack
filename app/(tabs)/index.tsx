@@ -1,33 +1,109 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React from 'react'
 import Btton from '@/components/Btton'
 import Typo from '@/components/Typo'
-import { colors } from '@/constants/theme'
+import { colors, spacingX, spacingY } from '@/constants/theme'
 import { auth } from '@/config/firebase'
 import { signOut } from 'firebase/auth'
 import { useAuth } from '@/contexts/AuthContext'
 import ScreenWrapper from '@/components/ScreenWrapper'
+import { verticalScale } from '@/utils/styling'
+import * as Icons from 'phosphor-react-native'
+import HomeCard from '@/components/HomeCard'
+import TransactionList from '@/components/TransactionList'
+
 
 const Home = () => {
-   const {user}=useAuth();
+  const { user } = useAuth();
 
-   console.log("user",user);
+  console.log("user", user);
 
-  // const handleLogout=async()=>{
-  //   await signOut(auth);
-  // }
+
   return (
     <ScreenWrapper>
       <Typo>Home</Typo>
-      {/* <Btton onPress={handleLogout}>
-        <Typo color={colors.black}>
-          Logout
-        </Typo>
-      </Btton> */}
+      <View style={styles.container}>
+
+        {/*HEADER*/ }
+
+        <View style={styles.header}>
+          <View style={{gap:4}}>
+            <Typo  size={16} color={colors.neutral400}>Hello,</Typo>
+            <Typo  size={25} fontWeight='500' color={colors.neutral100}>{user?.name}</Typo>
+          </View>
+          <TouchableOpacity style={styles.searchIcon}>
+            <Icons.MagnifyingGlassIcon
+            size={verticalScale(22)}
+            color={colors.neutral200}
+            />
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView contentContainerStyle={styles.scrollViewStyle}
+        showsVerticalScrollIndicator={false}>
+
+          {/* CARD*/ }
+
+          <View >
+            
+            <HomeCard/>
+
+
+          </View>
+
+          <TransactionList 
+           data={[1,2,3]} 
+          title="Recent Transactions"
+          loading={false}
+          emptyListMessage='No transaction Added Yet'/>
+            
+        </ScrollView>
+        
+
+      </View>
     </ScreenWrapper>
   )
 }
 
 export default Home
 
-const styles = StyleSheet.create({})
+const styles = StyleSheet.create({
+
+
+  container: {
+    flex: 1,
+    paddingHorizontal: spacingX._20,
+    marginTop: verticalScale(8),
+  },
+
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: spacingY._10,
+  },
+
+  searchIcon: {
+    backgroundColor: colors.neutral700,
+    padding: spacingX._10,
+    borderRadius: 50,
+  },
+
+  floatingButton: {
+    height: verticalScale(50),
+    width: verticalScale(50),
+    borderRadius: 100,
+    position: "absolute",
+    bottom: verticalScale(30),
+    right: verticalScale(30),
+  },
+
+  scrollViewStyle: {
+    marginTop: spacingY._10,
+    paddingBottom: verticalScale(100),
+    gap: spacingY._25,
+  },
+
+
+
+})
