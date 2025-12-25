@@ -11,54 +11,66 @@ import { verticalScale } from '@/utils/styling'
 import * as Icons from 'phosphor-react-native'
 import HomeCard from '@/components/HomeCard'
 import TransactionList from '@/components/TransactionList'
+import { useRouter } from 'expo-router'
 
 
 const Home = () => {
   const { user } = useAuth();
-
   console.log("user", user);
+
+  const router = useRouter();
 
 
   return (
     <ScreenWrapper>
-      <Typo>Home</Typo>
+
       <View style={styles.container}>
 
-        {/*HEADER*/ }
+        {/*HEADER*/}
 
         <View style={styles.header}>
-          <View style={{gap:4}}>
-            <Typo  size={16} color={colors.neutral400}>Hello,</Typo>
-            <Typo  size={25} fontWeight='500' color={colors.neutral100}>{user?.name}</Typo>
+          <View style={{ gap: 4 }}>
+            <Typo size={16} color={colors.neutral400}>Hello,</Typo>
+            <Typo size={25} fontWeight='500' color={colors.neutral100}>{user?.name}</Typo>
           </View>
           <TouchableOpacity style={styles.searchIcon}>
             <Icons.MagnifyingGlassIcon
-            size={verticalScale(22)}
-            color={colors.neutral200}
+              size={verticalScale(22)}
+              color={colors.neutral200}
             />
           </TouchableOpacity>
         </View>
 
         <ScrollView contentContainerStyle={styles.scrollViewStyle}
-        showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}>
 
-          {/* CARD*/ }
+          {/* CARD*/}
 
           <View >
-            
-            <HomeCard/>
+
+            <HomeCard />
 
 
           </View>
 
-          <TransactionList 
-           data={[1,2,3]} 
-          title="Recent Transactions"
-          loading={false}
-          emptyListMessage='No transaction Added Yet'/>
-            
+          <TransactionList
+            data={[1, 2, 3]}
+            title="Recent Transactions"
+            loading={false}
+            emptyListMessage='No transaction Added Yet' />
+
         </ScrollView>
-        
+
+
+        <Btton style={styles.floatingButton} onPress={() => router.push("/(modals)/transactionModal")}>
+          <Icons.Plus
+            size={verticalScale(22)}
+            color={colors.black}
+            weight="bold"
+          />
+        </Btton>
+
+
 
       </View>
     </ScreenWrapper>

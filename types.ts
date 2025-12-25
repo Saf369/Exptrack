@@ -76,7 +76,7 @@ export type TransactionType = {
   date: Date | Timestamp | string;
   description?: string;
   image?: any;
-  uid?: string;
+  userId?: string;
   walletId: string;
 };
 
