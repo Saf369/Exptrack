@@ -25,21 +25,23 @@ const TransactionList = (
 
     const router = useRouter();
 
-    const handleClick = (item:TransactionType) => {
+    const handleClick = (item: TransactionType) => {
         console.log("click");
-        router.push({pathname:"/(modals)/transactionModal",
-            params:{
-                id:item?.id,
-                type:item?.type,
-                amount:item?.amount,
-                category:item?.category,
-                description:item?.description,
-                date:(item?.date as Timestamp)?.toDate()?.toISOString(),
-                image:item?.image,
-                userId:item?.userId,
-                walletId:item?.walletId
+        router.push({
+            pathname: "/(modals)/transactionModal",
+            params: {
+                id: item?.id,
+                type: item?.type,
+                amount: item?.amount,
+                category: item?.category,
+                description: item?.description,
+                date: (item?.date as Timestamp)?.toDate()?.toISOString(),
+                image: item?.image,
+                userId: item?.userId,
+                walletId: item?.walletId
 
-            }})
+            }
+        })
     }
     return (
         <View style={styles.container}>
@@ -83,13 +85,13 @@ const TransactionItem = ({
     handleClick,
 }: TransactionItemProps
 ) => {
-       
-   
-    let category = item?.type=='income'? incomeCategory: expenseCategories[item?.category!]
+
+
+    let category = item?.type == 'income' ? incomeCategory : expenseCategories[item?.category!]
     const IconComponent = category.icon;
     console.log("category", category)
 
-    const date=(item?.date as Timestamp)?.toDate()?.toLocaleDateString("en-GB",{
+    const date = (item?.date as Timestamp)?.toDate()?.toLocaleDateString("en-GB", {
         day: "numeric",
         month: "short",
     })
@@ -117,12 +119,12 @@ const TransactionItem = ({
                 </View>
 
                 <View style={styles.amountDate} >
-                    <Typo fontWeight={"500"} color={item?.type=='income'?colors.primary:colors.rose}>
-                        {item?.type=='income'?'+':'-'} ${item?.amount}
+                    <Typo fontWeight={"500"} color={item?.type == 'income' ? colors.primary : colors.rose}>
+                        {item?.type == 'income' ? '+ ' : ''} ${item?.amount}
                     </Typo>
                     <Typo size={13} color={colors.neutral400}>
                         {date}
-                    </Typo> 
+                    </Typo>
                 </View>
             </TouchableOpacity>
         </Animated.View>

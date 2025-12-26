@@ -4,7 +4,7 @@ import { colors, spacingX, spacingY } from '@/constants/theme'
 import { scale, verticalScale } from '@/utils/styling'
 import ScreenWrapper from '@/components/ScreenWrapper'
 import ModalWrapper from '@/components/ModalWrapper'
-import {Header} from '@react-navigation/elements'
+import { Header } from '@react-navigation/elements'
 import BackButton from '@/components/BackButton'
 import * as Icon from 'phosphor-react-native'
 import Typo from '@/components/Typo'
@@ -33,20 +33,20 @@ const WalletModal = () => {
 
 
 
-       const oldWallet:{
-        id:string,
-        name:string,
-        image:string
-       }=useLocalSearchParams();
+    const oldWallet: {
+        id: string,
+        name: string,
+        image: string
+    } = useLocalSearchParams();
 
-     useEffect(()=>{
-        if(oldWallet){
+    useEffect(() => {
+        if (oldWallet) {
             setWallet({
-                name:oldWallet.name,
-                image:oldWallet.image
+                name: oldWallet.name,
+                image: oldWallet.image
             })
         }
-     },[])
+    }, [])
 
 
 
@@ -65,10 +65,10 @@ const WalletModal = () => {
         };
 
 
-     
 
 
-        if(oldWallet.id){data.id=oldWallet?.id}
+
+        if (oldWallet.id) { data.id = oldWallet?.id }
 
 
 
@@ -86,41 +86,41 @@ const WalletModal = () => {
     }
 
 
-    const onDelete=async()=>{
-       if(!oldWallet?.id){
-        Alert.alert("Wallet","Please select a wallet to delete")
-        return;
-       }
+    const onDelete = async () => {
+        if (!oldWallet?.id) {
+            Alert.alert("Wallet", "Please select a wallet to delete")
+            return;
+        }
 
-       setLoading(true);
-       const res=await deleteWallet(oldWallet.id);
-       setLoading(false);
-       console.log(res);
-       if(res.success){
-        router.back();
-       }
-       else{
-        Alert.alert("Wallet",res.msg);
-       }
-        
+        setLoading(true);
+        const res = await deleteWallet(oldWallet.id);
+        setLoading(false);
+        console.log(res);
+        if (res.success) {
+            router.back();
+        }
+        else {
+            Alert.alert("Wallet", res.msg);
+        }
+
     }
 
 
 
-    const showDeleteAlert=()=>{
-        Alert.alert("Confirm","AreYou sure want to delete this?\n this could delete all transaction in this",
+    const showDeleteAlert = () => {
+        Alert.alert("Confirm", "AreYou sure want to delete this?\n this could delete all transaction in this",
             [
                 {
-                    text:"Cancel",
-                    onPress:()=>{console.log("cancel Delete")},
-                    style:"cancel"
+                    text: "Cancel",
+                    onPress: () => { console.log("cancel Delete") },
+                    style: "cancel"
                 },
                 {
-                    text:"Delete",
-                    onPress:()=>{
-                     onDelete();   
+                    text: "Delete",
+                    onPress: () => {
+                        onDelete();
                     },
-                    style:"destructive"
+                    style: "destructive"
                 }
             ]
         )
@@ -178,34 +178,34 @@ const WalletModal = () => {
             {/* footer */}
 
             <View style={styles.footer}>
-               
 
-               {
-                oldWallet.id && (
-                    <Btton
-                    style={{
-                      backgroundColor:colors.rose,
-                      paddingHorizontal:spacingX._15  
-                    }} 
-                    onPress={showDeleteAlert} loading={Loading} >
-                  <Icon.Trash
-                  color={colors.white}
-                  size={verticalScale(24)}
-                  weight="bold"
-                  />
-                </Btton>
-                )
 
-               }
+                {
+                    oldWallet.id && (
+                        <Btton
+                            style={{
+                                backgroundColor: colors.rose,
+                                paddingHorizontal: spacingX._15
+                            }}
+                            onPress={showDeleteAlert} loading={Loading} >
+                            <Icon.Trash
+                                color={colors.white}
+                                size={verticalScale(24)}
+                                weight="bold"
+                            />
+                        </Btton>
+                    )
+
+                }
 
 
 
 
                 <Btton onPress={onSubmit} loading={Loading} style={{ flex: 1 }}>
                     <Typo color={colors.black} fontWeight={"700"}>
-                      {
-                        oldWallet.id ? "Update Wallet" : "Add Wallet"
-                      }
+                        {
+                            oldWallet.id ? "Update Wallet" : "Add Wallet"
+                        }
                     </Typo>
                 </Btton>
             </View>
