@@ -7,7 +7,9 @@ import Header from '@/components/Header'
 import SegmentedControl from '@react-native-segmented-control/segmented-control';
 import { BarChart, LineChart, PieChart, PopulationPyramid, RadarChart } from "react-native-gifted-charts";
 import { useAuth } from '@/contexts/AuthContext'
-import { fetchWeeklyStats } from '@/services/transactionServices'
+import { fetchMonthlyStats, fetchWeeklyStats, fetchYearlyStats } from '@/services/transactionServices'
+import Loading from '@/components/Loading'
+import TransactionList from '@/components/TransactionList'
 
 const barData = [
   { value: 800, spacing: scale(4), labelWidth: scale(30), label: 'Mon', frontColor: colors.primary },
@@ -42,6 +44,7 @@ const statistics = () => {
   const [chartData, setChartData] = useState([]);
   const [chartLoading, setChartLoading] = useState(false);
   const { user } = useAuth();
+  const[transaction,setTransaction]=useState([]);
 
 
   useEffect(() => {
@@ -69,6 +72,7 @@ const statistics = () => {
     if (response.success) {
       setChartData(response.data.stats);
       console.log("response true", response.data.stats);
+      setTransaction(response.data.transactions);
     }
     else {
       console.log("response false", response);
@@ -79,10 +83,34 @@ const statistics = () => {
 
 
   const getMonthlyStats = async () => {
+    setChartLoading(true);
+    const response = await fetchMonthlyStats(user?.uid as string);
+    setChartLoading(false);
+    if (response.success) {
+      setChartData(response.data.stats);
+      console.log("response true", response.data.stats);
+      setTransaction(response.data.transactions);
+    }
+    else {
+      console.log("response false", response);
+      Alert.alert("Error", response.msg);
+    }
 
   }
 
   const getYearlyStats = async () => {
+    setChartLoading(true);
+    const response = await fetchYearlyStats(user?.uid as string);
+    setChartLoading(false);
+    if (response.success) {
+      setChartData(response.data.stats);
+      console.log("response true", response.data.stats);
+      setTransaction(response.data.transactions);
+    }
+    else {
+      console.log("response false", response);
+      Alert.alert("Error", response.msg);
+    }
 
   }
 
@@ -138,7 +166,7 @@ const statistics = () => {
                   }}
                   noOfSections={3}
                   minHeight={5}
-                  maxValue={100}
+                  maxValue={200}
                 // isAnimated={true}
                 // animationDuration={1000}
 
@@ -152,12 +180,25 @@ const statistics = () => {
 
             {
               chartLoading && (
-                <View style={styles.chartLoadingContainer} />
+                <View style={styles.chartLoadingContainer} >
+                <Loading/>
+                </View>
 
               )
             }
 
 
+
+          </View>
+           
+           {/*transaction list */}
+
+
+          <View>
+            <TransactionList
+            title='Transactions'
+            emptyListMessage='No transactions found'
+            data={transaction}/>
 
           </View>
 

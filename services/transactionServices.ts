@@ -3,7 +3,7 @@ import { ResponseType, TransactionType, WalletType } from "@/types";
 import { collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, setDoc, Timestamp, updateDoc, where } from "firebase/firestore";
 import { uploadFileToCloudinary } from "./imageServices";
 import { createOrUpdateWallet } from "./walletServices";
-import { getLast7Days } from "@/utils/common";
+import { getLast12Months, getLast7Days, getYearsRange } from "@/utils/common";
 import { transactionTypes } from "@/constants/data";
 import { scale } from "@/utils/styling";
 import { colors } from "@/constants/theme";
@@ -335,6 +335,165 @@ export const fetchWeeklyStats = async (
         return { success: true, msg: "Weekly stats fetched successfully" }
     } catch (error: any) {
         console.log("error deleting weekly stats", error);
+        return { success: false, msg: error?.message }
+    }
+}
+
+
+export const fetchMonthlyStats = async (
+    uid: string
+): Promise<ResponseType> => {
+    try {
+        const db = firestore;
+        const today = new Date();
+        const twelveMonthsAgo = new Date();
+        twelveMonthsAgo.setDate(today.getDate() - 12);
+        const transactionQuery = query(
+            collection(db, "transactions"),
+            where("date", ">=", Timestamp.fromDate(twelveMonthsAgo)),
+            where("date", "<=", Timestamp.fromDate(today)),
+            orderBy("date", "desc"),
+            where("userId", "==", uid));
+
+        const querySnapshot = await getDocs(transactionQuery);
+        const monthlyData = getLast12Months();
+        const transactions: TransactionType[] = [];
+
+        ///////////////////////////////////////////////////////////////////
+
+        // maping each transaction in a day
+
+        querySnapshot.forEach(doc => {
+            const transaction = doc.data() as TransactionType;
+            transaction.id = doc.id;
+            transactions.push(transaction);
+
+            const transactionDate = (transaction.date as Timestamp)
+                .toDate();
+            const monthName = transactionDate.toLocaleString("default",
+                { month: "short" });
+            console.log(transactionDate);
+
+            const shortYear = transactionDate.getFullYear()
+                .toString()
+                .slice(-2);
+
+            const monthData = monthlyData.find((monthData) => monthData.month ===
+             `${monthName} ${shortYear}`);
+            if (monthData) {
+                if (transaction.type === "income") {
+                    monthData.income += Number(transaction.amount);
+                }
+                else {
+                    monthData.expense += Number(transaction.amount);
+                }
+            }
+        })
+        const stats = monthlyData.flatMap((month) => [
+            {
+                value: month.income,
+                spacing: scale(4),
+                labelWidth: scale(30),
+                label: month.month,
+                frontColor: colors.primary
+            },
+
+            { value: month.expense, frontColor: colors.rose },
+
+        ]);
+
+        return { success: true, msg: "monthly stats fetched successfully", data: { stats, transactions } }
+
+
+
+
+
+
+
+
+
+        return { success: true, msg: "monthly stats fetched successfully", data: { stats, transactions } }
+    } catch (error: any) {
+        console.log("error deleting monthly stats", error);
+        return { success: false, msg: error?.message }
+    }
+}
+
+
+export const fetchYearlyStats = async (
+    uid: string
+): Promise<ResponseType> => {
+    try {
+        const db = firestore;
+      
+        const transactionQuery = query(
+            collection(db, "transactions"), 
+            orderBy("date", "desc"),
+            where("userId", "==", uid));
+
+        const querySnapshot = await getDocs(transactionQuery);
+        const transactions: TransactionType[] = [];
+
+        const firstTransaction=querySnapshot.docs.reduce((earliest,doc)=>{
+            const transactionDate=doc.data().date.toDate();
+            return transactionDate < earliest ? transactionDate : earliest;
+        },new Date())
+
+        const firstyear=firstTransaction.getFullYear();
+        const currentyear=new Date().getFullYear();
+
+        const yearlyData=getYearsRange(firstyear,currentyear);
+
+        ///////////////////////////////////////////////////////////////////
+
+        // maping each transaction in a day
+
+        querySnapshot.forEach(doc => {
+            const transaction = doc.data() as TransactionType;
+            transaction.id = doc.id;
+            transactions.push(transaction);
+
+            const transactionYear = (transaction.date as Timestamp)
+                .toDate().getFullYear();
+            
+
+            const yearData = yearlyData.find((item:any) => item.year ===
+             transactionYear.toString());
+            if (yearData) {
+                if (transaction.type === "income") {
+                    yearData.income += Number(transaction.amount);
+                }
+                else {
+                    yearData.expense += Number(transaction.amount);
+                }
+            }
+        })
+        const stats = yearlyData.flatMap((year:any) => [
+            {
+                value: year.income,
+                spacing: scale(4),
+                labelWidth: scale(30),
+                label: year.year,
+                frontColor: colors.primary
+            },
+
+            { value: year.expense, frontColor: colors.rose },
+
+        ]);
+
+        return { success: true, msg: "Yearly stats fetched successfully", data: { stats, transactions } }
+
+
+
+
+
+
+
+
+
+        return { success: true, msg: "Yearly stats fetched successfully" }
+    } catch (error: any) {
+        console.log("error deleting yearly stats", error);
         return { success: false, msg: error?.message }
     }
 }

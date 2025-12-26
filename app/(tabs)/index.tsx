@@ -47,7 +47,7 @@ const Home = () => {
             <Typo size={16} color={colors.neutral400}>Hello,</Typo>
             <Typo size={25} fontWeight='500' color={colors.neutral100}>{user?.name}</Typo>
           </View>
-          <TouchableOpacity style={styles.searchIcon}>
+          <TouchableOpacity style={styles.searchIcon} onPress={() => router.push("/(modals)/searchModal")}>
             <Icons.MagnifyingGlassIcon
               size={verticalScale(22)}
               color={colors.neutral200}
