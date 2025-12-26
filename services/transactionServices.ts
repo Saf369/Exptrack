@@ -1,8 +1,12 @@
 import { firestore } from "@/config/firebase";
 import { ResponseType, TransactionType, WalletType } from "@/types";
-import { collection, deleteDoc, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, setDoc, Timestamp, updateDoc, where } from "firebase/firestore";
 import { uploadFileToCloudinary } from "./imageServices";
 import { createOrUpdateWallet } from "./walletServices";
+import { getLast7Days } from "@/utils/common";
+import { transactionTypes } from "@/constants/data";
+import { scale } from "@/utils/styling";
+import { colors } from "@/constants/theme";
 
 
 export const createOrUpdateTransaction = async (transactionData: Partial<TransactionType>): Promise<ResponseType> => {
@@ -257,6 +261,80 @@ export const deleteTransaction = async (
         return { success: true, msg: "Transaction deleted successfully" }
     } catch (error: any) {
         console.log("error deleting transaction", error);
+        return { success: false, msg: error?.message }
+    }
+}
+
+export const fetchWeeklyStats = async (
+    uid: string
+): Promise<ResponseType> => {
+    try {
+        const db = firestore;
+        const today = new Date();
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(today.getDate() - 7);
+        const transactionQuery = query(
+            collection(db, "transactions"),
+            where("date", ">=", Timestamp.fromDate(sevenDaysAgo)),
+            where("date", "<=", Timestamp.fromDate(today)),
+            orderBy("date", "desc"),
+            where("userId", "==", uid));
+
+        const querySnapshot = await getDocs(transactionQuery);
+        const weeklyData = getLast7Days();
+        const transactions: TransactionType[] = [];
+
+        ///////////////////////////////////////////////////////////////////
+
+        // maping each transaction in a day
+
+        querySnapshot.forEach(doc => {
+            const transaction = doc.data() as TransactionType;
+            transaction.id = doc.id;
+            transactions.push(transaction);
+
+            const transactionDate = (transaction.date as Timestamp)
+                .toDate()
+                .toISOString()
+                .split("T")[0];
+            console.log(transactionDate);
+
+            const dayData = weeklyData.find((data) => data.date === transactionDate);
+            if (dayData) {
+                if (transaction.type === "income") {
+                    dayData.income += Number(transaction.amount);
+                }
+                else {
+                    dayData.expense += Number(transaction.amount);
+                }
+            }
+        })
+        const stats = weeklyData.flatMap((day) => [
+            {
+                value: day.income,
+                spacing: scale(4),
+                labelWidth: scale(30),
+                label: day.day,
+                frontColor: colors.primary
+            },
+
+            { value: day.expense, frontColor: colors.rose },
+
+        ]);
+
+        return { success: true, msg: "Weekly stats fetched successfully", data: { stats, transactions } }
+
+
+
+
+
+
+
+
+
+        return { success: true, msg: "Weekly stats fetched successfully" }
+    } catch (error: any) {
+        console.log("error deleting weekly stats", error);
         return { success: false, msg: error?.message }
     }
 }
