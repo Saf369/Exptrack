@@ -1,13 +1,15 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React from 'react'
-import { TransactionItemProps, TransactionListType } from '@/types'
+import { TransactionItemProps, TransactionListType, TransactionType } from '@/types'
 import { colors, radius, spacingX, spacingY } from '@/constants/theme'
 import { verticalScale } from '@/utils/styling'
 import Typo from './Typo'
 import { FlashList } from "@shopify/flash-list";
 import Loading from './Loading'
-import { expenseCategories } from '@/constants/data'
+import { expenseCategories, incomeCategory } from '@/constants/data'
 import Animated, { FadeInDown } from 'react-native-reanimated'
+import { Timestamp } from 'firebase/firestore'
+import { useRouter } from 'expo-router'
 
 
 
@@ -21,9 +23,23 @@ const TransactionList = (
 
 ) => {
 
-    const handleClick = () => {
+    const router = useRouter();
+
+    const handleClick = (item:TransactionType) => {
         console.log("click");
-        //open transaction details
+        router.push({pathname:"/(modals)/transactionModal",
+            params:{
+                id:item?.id,
+                type:item?.type,
+                amount:item?.amount,
+                category:item?.category,
+                description:item?.description,
+                date:(item?.date as Timestamp)?.toDate()?.toISOString(),
+                image:item?.image,
+                userId:item?.userId,
+                walletId:item?.walletId
+
+            }})
     }
     return (
         <View style={styles.container}>
@@ -67,10 +83,16 @@ const TransactionItem = ({
     handleClick,
 }: TransactionItemProps
 ) => {
-
-    let category = expenseCategories['utilities']
+       
+   
+    let category = item?.type=='income'? incomeCategory: expenseCategories[item?.category!]
     const IconComponent = category.icon;
     console.log("category", category)
+
+    const date=(item?.date as Timestamp)?.toDate()?.toLocaleDateString("en-GB",{
+        day: "numeric",
+        month: "short",
+    })
 
     return (
         <Animated.View entering={FadeInDown.delay(index * 70).springify().damping(14)}>
@@ -90,17 +112,17 @@ const TransactionItem = ({
                 <View style={styles.categoryDes}>
                     <Typo size={17}>{category.label}</Typo>
                     <Typo size={15} color={colors.neutral400} textProps={{ numberOfLines: 1 }}>
-                        paid wifi bill
+                        {item?.description}
                     </Typo>
                 </View>
 
                 <View style={styles.amountDate} >
-                    <Typo fontWeight={"500"} color={colors.rose}>
-                        - $24
+                    <Typo fontWeight={"500"} color={item?.type=='income'?colors.primary:colors.rose}>
+                        {item?.type=='income'?'+':'-'} ${item?.amount}
                     </Typo>
                     <Typo size={13} color={colors.neutral400}>
-                        2 days ago
-                    </Typo>
+                        {date}
+                    </Typo> 
                 </View>
             </TouchableOpacity>
         </Animated.View>

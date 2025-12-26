@@ -12,6 +12,9 @@ import * as Icons from 'phosphor-react-native'
 import HomeCard from '@/components/HomeCard'
 import TransactionList from '@/components/TransactionList'
 import { useRouter } from 'expo-router'
+import { limit, orderBy, where } from 'firebase/firestore'
+import useFetchData from '@/hooks/useFetchData'
+import { TransactionType } from '@/types'
 
 
 const Home = () => {
@@ -19,6 +22,17 @@ const Home = () => {
   console.log("user", user);
 
   const router = useRouter();
+
+  const constraints=[
+    where("userId","==",user?.uid),
+    orderBy("date","desc"),
+    limit(30) 
+  ];
+
+    const {
+    data: recentTransactions,
+    loading:transactionsLoading,
+    error } = useFetchData<TransactionType>(user?.uid ? "transactions" : "", constraints);
 
 
   return (
@@ -54,9 +68,9 @@ const Home = () => {
           </View>
 
           <TransactionList
-            data={[1, 2, 3]}
+            data={recentTransactions}
             title="Recent Transactions"
-            loading={false}
+            loading={transactionsLoading}
             emptyListMessage='No transaction Added Yet' />
 
         </ScrollView>

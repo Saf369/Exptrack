@@ -5,8 +5,36 @@ import { scale, verticalScale } from '@/utils/styling'
 import { colors, spacingX, spacingY } from '@/constants/theme'
 import { ImageBackground } from 'react-native'
 import * as Icons from 'phosphor-react-native'
+import { useAuth } from '@/contexts/AuthContext'
+import useFetchData from '@/hooks/useFetchData'
+import { orderBy, where } from 'firebase/firestore'
+import { WalletType } from '@/types'
 
 const HomeCard = () => {
+
+   const{user} = useAuth();
+
+     const {
+    data: wallets,
+    loading:walletLoading,
+    error } = useFetchData<WalletType>(user?.uid ? "wallets" : "", [
+      where("userId", "==", user?.uid),
+      orderBy("created", "desc")
+    ])
+
+    const getTotals= ()=>{
+        return wallets.reduce((totals,item)=>{
+           totals.balance=totals.balance+Number(item.amount)
+           totals.income=totals.income+Number(item.totalIncome)
+           totals.expense=totals.expense+Number(item.totalExpenses)
+           
+           return totals
+        },{balance:0,income:0,expense:0})
+    }
+
+console.log(getTotals().expense)
+
+
     return (
         <ImageBackground
             source={require("../assets/images/card.png")}
@@ -25,7 +53,7 @@ const HomeCard = () => {
                         />
                     </View>
                     <Typo color={colors.black} size={30} fontWeight={'bold'}>
-                         $5,444
+                         $ {walletLoading ? "---" : getTotals().balance.toFixed(2)}
                     </Typo>
                 </View>
 
@@ -46,7 +74,7 @@ const HomeCard = () => {
 
                        </View>
                        <View style={{alignSelf: "center"}}>
-                        <Typo size={17} fontWeight={'600'} color={colors.green}>$2453</Typo>
+                        <Typo size={17} fontWeight={'600'} color={colors.green}>$ {walletLoading ? "---" : getTotals().income.toFixed(2)}</Typo>
                        </View>
                     </View>
                      {/* expense */}
@@ -64,7 +92,7 @@ const HomeCard = () => {
 
                        </View>
                        <View style={{alignSelf: "center"}}>
-                        <Typo size={17} fontWeight={'600'} color={colors.rose}>$2453</Typo>
+                        <Typo size={17} fontWeight={'600'} color={colors.rose}>$ {walletLoading ? "---" : getTotals().expense.toFixed(2)}</Typo>
                        </View>
                     </View>
                 </View>

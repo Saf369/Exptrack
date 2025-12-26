@@ -17,7 +17,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import ImageUpload from '@/components/ImageUpload'
 import { createOrUpdateWallet } from '@/services/walletServices'
 import { deleteWallet } from '@/services/walletServices'
-import { createOrUpdateTransaction } from '@/services/transactionServices'
+import { createOrUpdateTransaction, deleteTransaction } from '@/services/transactionServices'
 import { Dropdown } from 'react-native-element-dropdown';
 import { expenseCategories, transactionTypes } from '@/constants/data'
 import useFetchData from '@/hooks/useFetchData'
@@ -61,20 +61,37 @@ const TransactionModal = () => {
       orderBy("created", "desc")
     ])
 
-  const oldTransaction: {
+  type paramType = {
     id: string,
-    name: string,
-    image: string
-  } = useLocalSearchParams();
+    type: string,
+    amount: string,
+    category?: string,
+    description: string,
+    date: string,
+    image?: string,
+    walletId: string
+    userId?: string
+  }
 
-  //  useEffect(()=>{
-  //     if(oldTransaction){
-  //         setTransaction({
-  //             name:oldTransaction.name,
-  //             image:oldTransaction.image
-  //         })
-  //     }
-  //  },[])
+
+
+
+  const oldTransaction = useLocalSearchParams<paramType>();
+
+  useEffect(() => {
+    if (oldTransaction.id) {
+      setTransaction({
+        type: oldTransaction.type,
+        amount: Number(oldTransaction.amount),
+        category: oldTransaction.category || "",
+        description: oldTransaction.description || "",
+        date: new Date(oldTransaction.date),
+        image: oldTransaction.image || null,
+        walletId: oldTransaction.walletId,
+        userId: oldTransaction.userId || user?.uid
+      })
+    }
+  }, [])
 
 
 
@@ -100,7 +117,9 @@ const TransactionModal = () => {
 
     console.log(transactionData);
 
-    //include transactionId
+    if(oldTransaction?.id){
+      transactionData.id = oldTransaction.id
+    }
     setLoading(true);
     const res = await createOrUpdateTransaction(transactionData);
     setLoading(false);
@@ -122,14 +141,14 @@ const TransactionModal = () => {
     }
 
     setLoading(true);
-    const res = await deleteWallet(oldTransaction.id);
+    const res = await deleteTransaction(oldTransaction.id,oldTransaction.walletId);
     setLoading(false);
     console.log(res);
     if (res.success) {
       router.back();
     }
     else {
-      Alert.alert("Wallet", res.msg);
+      Alert.alert("Transaction", res.msg);
     }
 
   }
