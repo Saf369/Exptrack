@@ -6,17 +6,17 @@ import { getFirestore } from "firebase/firestore";
 import ReactNativeAsyncStorage from "@react-native-async-storage/async-storage";
 
 // Your web app's Firebase configuration
-const firebaseConfig = {
-  apiKey: "AIzaSyCvfdWT1LBmVS9SsoYG-FEV_lNDYA3q55Q",
-  authDomain: "exptrack-3b242.firebaseapp.com",
-  projectId: "exptrack-3b242",
-  storageBucket: "exptrack-3b242.firebasestorage.app",
-  messagingSenderId: "681115577578",
-  appId: "1:681115577578:web:c562d7e636493af462fb93"
+const FIREBASE_CONFIG = {
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID
 };
 
 // Initialize Firebase
-const app = initializeApp(firebaseConfig);
+const app = initializeApp(FIREBASE_CONFIG);
 
 // Authentication - use platform-specific persistence
 let auth: Auth;
